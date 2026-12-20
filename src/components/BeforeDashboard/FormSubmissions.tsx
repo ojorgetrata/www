@@ -20,7 +20,7 @@ export const FormSubmissions: React.FC = () => {
   useEffect(() => {
     let mounted = true
     setLoading(true)
-    fetch('/api/form-submissions?limit=8&depth=1&sort=-createdAt', { credentials: 'include' })
+    fetch('/api/form-submissions?limit=10&depth=1&sort=-createdAt', { credentials: 'include' })
       .then(async (r) => {
         const data = await r.json()
         if (!r.ok) throw new Error(data?.errors?.[0]?.message || 'Erro ao carregar submissões')
@@ -42,7 +42,7 @@ export const FormSubmissions: React.FC = () => {
       <div style={{ background: 'var(--theme-elevation-50, #1f1f1f)', border: '1px solid var(--theme-elevation-150, #333)', borderRadius: '8px', padding: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', marginBottom: '14px' }}>
           <h3 style={{ margin: 0, fontSize: '16px', color: 'var(--theme-text, #fff)' }}>Pedidos de contacto</h3>
-          <span style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #aaa)' }}>Últimas 8</span>
+          <span style={{ fontSize: '12px', color: 'var(--theme-elevation-500, #aaa)' }}>Últimas 10</span>
         </div>
 
         {loading && (
@@ -64,8 +64,12 @@ export const FormSubmissions: React.FC = () => {
         )}
 
         {!loading && !error && items.length > 0 && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-            {items.map((item) => {
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <style>{`
+              .submission-row { display:grid; grid-template-columns: minmax(140px,180px) minmax(180px,240px) 1fr minmax(140px,170px); gap:14px; padding:14px 0; align-items:start; }
+              @media (max-width: 900px) { .submission-row { grid-template-columns: 1fr; gap:6px; } .submission-date { text-align:left !important; } }
+            `}</style>
+            {items.map((item, index) => {
               const date = item.createdAt ? new Date(item.createdAt).toLocaleString('pt-PT') : '-'
               const values = (item.submissionData || [])
                 .map((f) => String(f.value ?? '').trim())
@@ -73,30 +77,41 @@ export const FormSubmissions: React.FC = () => {
 
               const email = values.find((v) => isEmail(v))
               const phone = values.find((v) => isPhone(v) && v !== email)
-              const message = values.find((v) => v.length > 40 && v !== email && v !== phone)
+              const message = values.find((v) => v.length > 40 && v !== email && v !== phone) || values.filter((v) => v !== email && v !== phone && v !== values.find((x) => x !== email && x !== phone && x.length <= 40)).slice(-1)[0]
               const name = values.find((v) => v !== email && v !== phone && v !== message)
 
+              // fallback: if no obvious message, use the longest remaining value
+              const messageValue = message || [...values].sort((a, b) => b.length - a.length).find((v) => v !== email && v !== phone && v !== name) || ''
+
               return (
-                <div key={String(item.id)} style={{ border: '1px solid var(--theme-elevation-150, #333)', borderRadius: '10px', padding: '14px', background: 'var(--theme-elevation-0, transparent)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
-                    <strong style={{ color: 'var(--theme-text, #fff)', fontSize: '15px' }}>{name || 'Novo contacto'}</strong>
-                    <span style={{ color: 'var(--theme-elevation-500, #aaa)', fontSize: '12px' }}>{date}</span>
+                <div
+                  key={String(item.id)}
+                  className="submission-row"
+                  style={{
+                    borderBottom: index === items.length - 1 ? 'none' : '1px solid var(--theme-elevation-150, #333)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ color: 'var(--theme-text, #fff)', fontSize: '14px', fontWeight: 600, wordBreak: 'break-word' }}>
+                      {name || 'Novo contacto'}
+                    </div>
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: message ? '10px' : 0 }}>
-                    {email && <span style={{ fontSize: '12px', padding: '5px 10px', borderRadius: '999px', background: 'var(--theme-elevation-100, #2a2a2a)', color: 'var(--theme-text, #fff)' }}>{email}</span>}
-                    {phone && <span style={{ fontSize: '12px', padding: '5px 10px', borderRadius: '999px', background: 'var(--theme-elevation-100, #2a2a2a)', color: 'var(--theme-text, #fff)' }}>{phone}</span>}
+                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {email && <div style={{ color: 'var(--theme-elevation-700, #ddd)', fontSize: '13px', wordBreak: 'break-word' }}>{email}</div>}
+                    {phone && <div style={{ color: 'var(--theme-elevation-500, #aaa)', fontSize: '13px', wordBreak: 'break-word' }}>{phone}</div>}
+                    {!email && !phone && <div style={{ color: 'var(--theme-elevation-500, #aaa)', fontSize: '13px' }}>—</div>}
                   </div>
 
-                  {message && (
-                    <p style={{ margin: 0, color: 'var(--theme-elevation-600, #bbb)', fontSize: '13px', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                      {message}
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ margin: 0, color: 'var(--theme-elevation-600, #bbb)', fontSize: '13px', lineHeight: 1.65, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                      {messageValue || 'Sem mensagem'}
                     </p>
-                  )}
+                  </div>
 
-                  {!message && !email && !phone && !name && (
-                    <p style={{ margin: 0, color: 'var(--theme-elevation-500, #aaa)', fontSize: '13px' }}>Sem detalhes</p>
-                  )}
+                  <div className="submission-date" style={{ color: 'var(--theme-elevation-500, #aaa)', fontSize: '12px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    {date}
+                  </div>
                 </div>
               )
             })}
