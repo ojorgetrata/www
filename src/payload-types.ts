@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    'analytics-events': AnalyticsEvent;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -88,6 +89,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -108,7 +110,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
   };
-  locale: null;
+  locale: 'pt' | 'en';
   user: User & {
     collection: 'users';
   };
@@ -191,7 +193,16 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | AboutBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock | GalleryBlock)[];
+  layout: (
+    | CallToActionBlock
+    | AboutBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+    | GalleryBlock
+    | RefinanceCalculatorBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -216,23 +227,47 @@ export interface Page {
  */
 export interface Post {
   id: number;
-  title: string;
   heroImage?: (number | null) | Media;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
+  /**
+   * Adicione imagens para mostrar na galeria do anúncio.
+   */
+  images?:
+    | {
+        media: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  listingStatus?: ('for-sale' | 'reserved' | 'sold') | null;
+  price?: number | null;
+  location?: string | null;
+  area?: number | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  parkingSpaces?: number | null;
+  yearBuilt?: number | null;
+  energyCertificate?: ('A+' | 'A' | 'B' | 'B-' | 'C' | 'D' | 'E' | 'F' | 'isento' | 'em-processo') | null;
+  condition?: ('novo' | 'como-novo' | 'usado' | 'para-recuperar' | 'em-construcao') | null;
+  reference?: string | null;
+  amenities?: {
+    garage?: boolean | null;
+    elevator?: boolean | null;
+    balcony?: boolean | null;
+    storage?: boolean | null;
+    airConditioning?: boolean | null;
+    heating?: boolean | null;
+    pool?: boolean | null;
+    garden?: boolean | null;
+    furnished?: boolean | null;
+    equippedKitchen?: boolean | null;
+    security?: boolean | null;
+    accessible?: boolean | null;
   };
+  features?:
+    | {
+        feature: string;
+        id?: string | null;
+      }[]
+    | null;
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   meta?: {
@@ -772,18 +807,54 @@ export interface Form {
  */
 export interface GalleryBlock {
   /**
-   * Global title for the gallery
+   * Título da galeria (opcional)
    */
   title?: string | null;
-  columns?:
+  /**
+   * Adicione várias imagens (como na galeria do imóvel).
+   */
+  images?:
     | {
-        media?: (number | null) | Media;
+        media: number | Media;
         id?: string | null;
       }[]
     | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RefinanceCalculatorBlock".
+ */
+export interface RefinanceCalculatorBlock {
+  heading?: string | null;
+  description?: string | null;
+  defaultCurrentLoanBalance?: number | null;
+  defaultDownPayment?: number | null;
+  defaultCurrentInterestRate?: number | null;
+  defaultCurrentTermYears?: number | null;
+  defaultNewInterestRate?: number | null;
+  defaultNewTermYears?: number | null;
+  defaultClosingCosts?: number | null;
+  disclaimer?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'refinanceCalculator';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events".
+ */
+export interface AnalyticsEvent {
+  id: number;
+  path: string;
+  referrer?: string | null;
+  visitorHash?: string | null;
+  userAgent?: string | null;
+  locale?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -979,6 +1050,10 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'analytics-events';
+        value: number | AnalyticsEvent;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -1078,6 +1153,7 @@ export interface PagesSelect<T extends boolean = true> {
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
+        refinanceCalculator?: T | RefinanceCalculatorBlockSelect<T>;
       };
   meta?:
     | T
@@ -1196,7 +1272,7 @@ export interface FormBlockSelect<T extends boolean = true> {
  */
 export interface GalleryBlockSelect<T extends boolean = true> {
   title?: T;
-  columns?:
+  images?:
     | T
     | {
         media?: T;
@@ -1207,12 +1283,67 @@ export interface GalleryBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RefinanceCalculatorBlock_select".
+ */
+export interface RefinanceCalculatorBlockSelect<T extends boolean = true> {
+  heading?: T;
+  description?: T;
+  defaultCurrentLoanBalance?: T;
+  defaultDownPayment?: T;
+  defaultCurrentInterestRate?: T;
+  defaultCurrentTermYears?: T;
+  defaultNewInterestRate?: T;
+  defaultNewTermYears?: T;
+  defaultClosingCosts?: T;
+  disclaimer?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
-  title?: T;
   heroImage?: T;
-  content?: T;
+  images?:
+    | T
+    | {
+        media?: T;
+        id?: T;
+      };
+  listingStatus?: T;
+  price?: T;
+  location?: T;
+  area?: T;
+  bedrooms?: T;
+  bathrooms?: T;
+  parkingSpaces?: T;
+  yearBuilt?: T;
+  energyCertificate?: T;
+  condition?: T;
+  reference?: T;
+  amenities?:
+    | T
+    | {
+        garage?: T;
+        elevator?: T;
+        balcony?: T;
+        storage?: T;
+        airConditioning?: T;
+        heating?: T;
+        pool?: T;
+        garden?: T;
+        furnished?: T;
+        equippedKitchen?: T;
+        security?: T;
+        accessible?: T;
+      };
+  features?:
+    | T
+    | {
+        feature?: T;
+        id?: T;
+      };
   relatedPosts?: T;
   categories?: T;
   meta?:
@@ -1371,6 +1502,19 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events_select".
+ */
+export interface AnalyticsEventsSelect<T extends boolean = true> {
+  path?: T;
+  referrer?: T;
+  visitorHash?: T;
+  userAgent?: T;
+  locale?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1752,42 +1896,6 @@ export interface TaskSchedulePublish {
     user?: (number | null) | User;
   };
   output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
- */
-export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success';
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CodeBlock".
- */
-export interface CodeBlock {
-  language?: ('typescript' | 'javascript' | 'css') | null;
-  code: string;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'code';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

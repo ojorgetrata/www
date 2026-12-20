@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { randomUUID } from 'crypto'
 
 import {
   BlocksFeature,
@@ -29,6 +30,10 @@ import { slugField } from 'payload'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
+  labels: {
+    singular: 'Imóvel',
+    plural: 'Imóveis',
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -39,7 +44,6 @@ export const Posts: CollectionConfig<'posts'> = {
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
   // Type safe if the collection slug generic is passed to `CollectionConfig` - `CollectionConfig<'posts'>
   defaultPopulate: {
-    title: true,
     slug: true,
     categories: true,
     meta: {
@@ -63,14 +67,9 @@ export const Posts: CollectionConfig<'posts'> = {
         collection: 'posts',
         req,
       }),
-    useAsTitle: 'title',
+    useAsTitle: 'location',
   },
   fields: [
-    {
-      name: 'title',
-      type: 'text',
-      required: true,
-    },
     {
       type: 'tabs',
       tabs: [
@@ -78,34 +77,212 @@ export const Posts: CollectionConfig<'posts'> = {
           fields: [
             {
               name: 'heroImage',
+              label: 'Imagem principal',
               type: 'upload',
               relationTo: 'media',
             },
             {
-              name: 'content',
-              type: 'richText',
-              editor: lexicalEditor({
-                features: ({ rootFeatures }) => {
-                  return [
-                    ...rootFeatures,
-                    HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-                    BlocksFeature({ blocks: [Banner, Code, MediaBlock] }),
-                    FixedToolbarFeature(),
-                    InlineToolbarFeature(),
-                    HorizontalRuleFeature(),
-                  ]
+              name: 'images',
+              label: 'Galeria de imagens',
+              type: 'array',
+              admin: {
+                initCollapsed: false,
+                description: 'Adicione imagens para mostrar na galeria do anúncio.',
+              },
+              fields: [
+                {
+                  name: 'media',
+                  label: 'Imagem',
+                  type: 'upload',
+                  relationTo: 'media',
+                  required: true,
                 },
-              }),
-              label: false,
-              required: true,
+              ],
             },
           ],
-          label: 'Content',
+          label: 'Conteúdo',
+        },
+        {
+          label: 'Detalhes do imóvel',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'listingStatus',
+                  label: 'Estado',
+                  type: 'select',
+                  defaultValue: 'for-sale',
+                  options: [
+                    { label: 'Para venda', value: 'for-sale' },
+                    { label: 'Reservado', value: 'reserved' },
+                    { label: 'Vendido', value: 'sold' },
+                  ],
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'price',
+                  label: 'Preço (€)',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'location',
+                  label: 'Localização',
+                  type: 'text',
+                  localized: true,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'area',
+                  label: 'Área (m²)',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'bedrooms',
+                  label: 'Quartos',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'bathrooms',
+                  label: 'Casas de banho',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'parkingSpaces',
+                  label: 'Lugares de estacionamento',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'yearBuilt',
+                  label: 'Ano de construção',
+                  type: 'number',
+                  min: 0,
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'energyCertificate',
+                  label: 'Certificado energético',
+                  type: 'select',
+                  options: [
+                    { label: 'A+', value: 'A+' },
+                    { label: 'A', value: 'A' },
+                    { label: 'B', value: 'B' },
+                    { label: 'B-', value: 'B-' },
+                    { label: 'C', value: 'C' },
+                    { label: 'D', value: 'D' },
+                    { label: 'E', value: 'E' },
+                    { label: 'F', value: 'F' },
+                    { label: 'Isento', value: 'isento' },
+                    { label: 'Em processo', value: 'em-processo' },
+                  ],
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'condition',
+                  label: 'Estado de conservação',
+                  type: 'select',
+                  options: [
+                    { label: 'Novo', value: 'novo' },
+                    { label: 'Como novo', value: 'como-novo' },
+                    { label: 'Usado', value: 'usado' },
+                    { label: 'Para recuperar', value: 'para-recuperar' },
+                    { label: 'Em construção', value: 'em-construcao' },
+                  ],
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'reference',
+                  label: 'Referência',
+                  type: 'text',
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'amenities',
+              label: 'Comodidades',
+              type: 'group',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'garage', label: 'Garagem', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'elevator', label: 'Elevador', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'balcony', label: 'Varanda/Terraço', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'storage', label: 'Arrecadação', type: 'checkbox', admin: { width: '25%' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'airConditioning', label: 'Ar condicionado', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'heating', label: 'Aquecimento', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'pool', label: 'Piscina', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'garden', label: 'Jardim', type: 'checkbox', admin: { width: '25%' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'furnished', label: 'Mobilado', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'equippedKitchen', label: 'Cozinha equipada', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'security', label: 'Segurança', type: 'checkbox', admin: { width: '25%' } },
+                    { name: 'accessible', label: 'Acessibilidade', type: 'checkbox', admin: { width: '25%' } },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'features',
+              label: 'Características adicionais',
+              type: 'array',
+              fields: [
+                {
+                  name: 'feature',
+                  label: 'Característica',
+                  type: 'text',
+                  required: true,
+                  localized: true,
+                },
+              ],
+            },
+          ],
         },
         {
           fields: [
             {
               name: 'relatedPosts',
+              label: 'Recursos relacionados',
               type: 'relationship',
               admin: {
                 position: 'sidebar',
@@ -217,6 +394,14 @@ export const Posts: CollectionConfig<'posts'> = {
     slugField(),
   ],
   hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug) {
+          data.slug = randomUUID()
+        }
+        return data
+      },
+    ],
     afterChange: [revalidatePost],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],

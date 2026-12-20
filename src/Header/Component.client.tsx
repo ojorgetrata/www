@@ -30,10 +30,13 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   }, [headerTheme])
 
   return (
-    <header className="container relative z-20   " {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="py-8 flex justify-between">
-        <Link href="/">
-          <Logo loading="eager" priority="high"  />
+    <header
+      className="sticky top-0 z-30 w-full bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
+      {...(theme ? { 'data-theme': theme } : {})}
+    >
+      <div className="container flex items-center justify-between gap-4 py-3">
+        <Link href="/" className="flex shrink-0 items-center rounded-xl px-1 py-1 transition-opacity hover:opacity-90">
+          <Logo loading="eager" priority="high" />
         </Link>
         <HeaderNav data={data} />
       </div>

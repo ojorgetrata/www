@@ -9,6 +9,7 @@ import { Content } from '../../blocks/Content/config'
 import { Gallery } from '../../blocks/LightGallery/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { RefinanceCalculator } from '../../blocks/RefinanceCalculator/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -74,7 +75,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, About, Content, MediaBlock, Archive, FormBlock, Gallery],
+              blocks: [CallToAction, About, Content, MediaBlock, Archive, FormBlock, Gallery, RefinanceCalculator],
               required: true,
               admin: {
                 initCollapsed: true,

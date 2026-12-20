@@ -1,74 +1,157 @@
 'use client'
 
-import React from 'react'
-import { Media } from '../../components/Media'
-import useEmblaCarousel from 'embla-carousel-react'
-
-import {
-    PrevButton,
-    NextButton,
-    usePrevNextButtons
-} from './Util'
+import React, { useEffect, useId, useMemo, useState } from 'react'
+import PhotoSwipeLightbox from 'photoswipe/lightbox'
+import 'photoswipe/style.css'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import type { GalleryBlock as GalleryBlockProps } from '@/payload-types'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
+
+type GalleryMedia = {
+  url?: string | null
+  alt?: string | null
+  width?: number | null
+  height?: number | null
+  updatedAt?: string | null
+  thumbnailURL?: string | null
+}
 
 export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
-    const { title, columns } = props
+  const { title } = props as any
+  // Support both new `images` field and legacy `columns` field
+  const images = ((props as any).images || (props as any).columns || []) as Array<{
+    media?: GalleryMedia | string | null
+  }>
 
-    const [emblaRef, emblaApi] = useEmblaCarousel({})
+  const id = useId().replace(/:/g, '')
+  const galleryId = `gallery-${id}`
+  const [startIndex, setStartIndex] = useState(0)
+  const [visibleCount, setVisibleCount] = useState(3)
 
-    const {
-        prevBtnDisabled,
-        nextBtnDisabled,
-        onPrevButtonClick,
-        onNextButtonClick
-    } = usePrevNextButtons(emblaApi)
+  useEffect(() => {
+    const update = () => {
+      if (window.innerWidth < 640) setVisibleCount(1)
+      else if (window.innerWidth < 768) setVisibleCount(2)
+      else setVisibleCount(3)
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
 
-    return (
-        <div className="container my-16">
+  const items = useMemo(() => {
+    return (images || [])
+      .map((col) => {
+        const media = col?.media as GalleryMedia | string | null | undefined
+        if (!media || typeof media !== 'object') return null
 
-            {title && (
-                <h1 className="text-center text-3xl md:text-4xl font-bold mb-10">{title}</h1>
-            )}
+        const src = getMediaUrl(media.url, media.updatedAt)
+        const thumb = getMediaUrl(media.thumbnailURL || media.url, media.updatedAt)
+        const width = media.width || 1600
+        const height = media.height || 1000
 
-            <section className="embla relative">
-                {/* embla viewport must hide overflow */}
-                <div className="embla__viewport overflow-hidden" ref={emblaRef}>
-                    {/* embla container should be a horizontal flex container */}
-                    <div className="embla__container flex">
-                        {columns &&
-                            columns.length > 0 &&
-                            columns.map((col, index) => {
-                                const { media } = col
+        if (!src) return null
 
-                                return (
+        return {
+          src,
+          thumb,
+          width,
+          height,
+          alt: media.alt || '',
+        }
+      })
+      .filter(Boolean) as Array<{ src: string; thumb: string; width: number; height: number; alt: string }>
+  }, [images])
 
-                                    /* each slide should be a flex-none element so slides don't stack */
-                                    <div className="embla__slide flex-none w-full" key={index}>
-                                        <div className="flex justify-center items-center py-6">
-                                            <Media
-                                                resource={media}
-                                                imgClassName="mb-6 max-h-[36rem] max-w-full w-auto rounded-[0.8rem] mx-auto object-contain"
-                                            />
-                                        </div>
-                                    </div>
-                                )
-                            }
-                            )}
+  const maxStart = Math.max(0, items.length - visibleCount)
+  const canPrev = startIndex > 0
+  const canNext = startIndex < maxStart
+  const visibleItems = items.slice(startIndex, startIndex + visibleCount)
 
+  useEffect(() => {
+    if (startIndex > maxStart) setStartIndex(maxStart)
+  }, [startIndex, maxStart])
 
-                    </div>
+  useEffect(() => {
+    if (!items.length) return
 
-                </div>
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: `#${galleryId}`,
+      children: 'a.pswp-item',
+      pswpModule: () => import('photoswipe'),
+      showHideAnimationType: 'zoom',
+      padding: { top: 24, bottom: 24, left: 16, right: 16 },
+    })
 
-                <div className="embla__controls absolute inset-0 flex items-center justify-between pointer-events-none">
-                    <div className="embla__buttons flex items-center w-full px-4 justify-between">
-                        <PrevButton onClick={onPrevButtonClick} disabled={prevBtnDisabled} />
-                        <NextButton onClick={onNextButtonClick} disabled={nextBtnDisabled} />
-                    </div>
-                </div>
-            </section>
+    lightbox.init()
 
+    return () => {
+      lightbox.destroy()
+    }
+  }, [galleryId, items.length])
+
+  if (!items.length) return null
+
+  return (
+    <div className="container my-10 md:my-14">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          {title && <h2 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>}
+          {items.length > visibleCount && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {Math.min(startIndex + 1, items.length)}-{Math.min(startIndex + visibleCount, items.length)} de {items.length}
+            </p>
+          )}
         </div>
-    )
+
+        {items.length > visibleCount && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Imagem anterior"
+              onClick={() => setStartIndex((v) => Math.max(0, v - 1))}
+              disabled={!canPrev}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Próxima imagem"
+              onClick={() => setStartIndex((v) => Math.min(maxStart, v + 1))}
+              disabled={!canNext}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div id={galleryId} className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 md:gap-4">
+        {visibleItems.map((item, index) => (
+          <a
+            key={`${item.src}-${startIndex + index}`}
+            href={item.src}
+            data-pswp-width={item.width}
+            data-pswp-height={item.height}
+            target="_blank"
+            rel="noreferrer"
+            className="pswp-item group relative block overflow-hidden rounded-[1.25rem] bg-muted/30"
+          >
+            <div className="aspect-[4/3]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.thumb}
+                alt={item.alt}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
 }

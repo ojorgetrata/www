@@ -1,10 +1,12 @@
 import type { Block, Field } from 'payload'
 
-const columnFields: Field[] = [
+const imageFields: Field[] = [
   {
     name: 'media',
+    label: 'Imagem',
     type: 'upload',
     relationTo: 'media',
+    required: true,
   },
 ]
 
@@ -16,16 +18,22 @@ export const Gallery: Block = {
       name: 'title',
       type: 'text',
       admin: {
-        description: 'Global title for the gallery',
+        description: 'Título da galeria (opcional)',
       },
     },
     {
-      name: 'columns',
+      name: 'images',
+      label: 'Imagens',
+      labels: {
+        singular: 'Imagem',
+        plural: 'Imagens',
+      },
       type: 'array',
       admin: {
-        initCollapsed: true,
+        initCollapsed: false,
+        description: 'Adicione várias imagens (como na galeria do imóvel).',
       },
-      fields: columnFields,
+      fields: imageFields,
     },
   ],
 }

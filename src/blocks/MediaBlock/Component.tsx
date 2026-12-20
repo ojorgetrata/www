@@ -43,16 +43,18 @@ export const MediaBlock: React.FC<Props> = (props) => {
       )}
     >
       {(media || staticImage) && (
-        <Media
-          imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-          resource={media}
-          src={staticImage}
-        />
+        <div className="overflow-hidden rounded-[1.5rem] bg-muted/20">
+          <Media
+            imgClassName={cn('w-full h-auto', imgClassName)}
+            resource={media}
+            src={staticImage}
+          />
+        </div>
       )}
       {caption && (
         <div
           className={cn(
-            'mt-6',
+            'mt-4 text-sm text-muted-foreground',
             {
               container: !disableInnerContainer,
             },

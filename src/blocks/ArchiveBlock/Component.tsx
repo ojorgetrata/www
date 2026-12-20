@@ -54,15 +54,9 @@ export const ArchiveBlock: React.FC<
   return (
     <div className="my-16" id={`block-${id}`}>
       {title && (
-
-        <div className="container mb-16">
-
-          <h1 className="text-center text-3xl md:text-4xl font-bold mb-10">
-
-            {title}
-          </h1>
-
-
+        <div className="container mb-8">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-primary">Imóveis</p>
+          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
         </div>
       )}
       <CollectionArchive posts={posts} />

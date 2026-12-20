@@ -9,6 +9,7 @@ import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { GalleryBlock } from '@/blocks/LightGallery/Component'
 import { AboutBlock } from './About/Component'
+import { RefinanceCalculatorBlock } from '@/blocks/RefinanceCalculator/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -18,6 +19,7 @@ const blockComponents = {
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
   gallery: GalleryBlock,
+  refinanceCalculator: RefinanceCalculatorBlock,
 }
 
 export const RenderBlocks: React.FC<{
@@ -38,9 +40,8 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="my-16" key={index}>
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
+                <div className="my-10 md:my-14" key={index}>
+                  <Block {...(block as any)} disableInnerContainer />
                 </div>
               )
             }

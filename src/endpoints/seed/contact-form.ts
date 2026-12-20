@@ -90,7 +90,7 @@ export const contactForm: RequiredDataFromCollectionSlug<'forms'> = {
     {
       name: 'phone',
       blockName: 'phone',
-      blockType: 'number',
+      blockType: 'text',
       label: 'Phone',
       required: false,
       width: 100,

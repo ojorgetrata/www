@@ -16,20 +16,20 @@ const baseClass = 'admin-bar'
 
 const collectionLabels = {
   pages: {
-    plural: 'Pages',
-    singular: 'Page',
+    plural: 'Páginas',
+    singular: 'Página',
   },
   posts: {
-    plural: 'Posts',
-    singular: 'Post',
+    plural: 'Imóveis',
+    singular: 'Imóvel',
   },
   projects: {
-    plural: 'Projects',
-    singular: 'Project',
+    plural: 'Projetos',
+    singular: 'Projeto',
   },
 }
 
-const Title: React.FC = () => <span>Dashboard</span>
+const Title: React.FC = () => <span>Painel</span>
 
 export const AdminBar: React.FC<{
   adminBarProps?: PayloadAdminBarProps

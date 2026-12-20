@@ -33,12 +33,14 @@ export const FormBlock: React.FC<
 
   const formMethods = useForm({
     defaultValues: formFromProps.fields,
+    mode: 'onChange',
   })
   const {
     control,
     formState: { errors },
     handleSubmit,
     register,
+    reset,
   } = formMethods
 
   const [isLoading, setIsLoading] = useState(false)
@@ -125,63 +127,121 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="container lg:max-w-[48rem]">
-      {enableIntro && introContent && !hasSubmitted && (
-        <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
-      )}
-      <div className="p-4 lg:p-6 border border-border rounded-[0.8rem]">
-        <FormProvider {...formMethods}>
-          {!isLoading && hasSubmitted && confirmationType === 'message' && (
-            <div className="space-y-6 flex flex-col items-center justify-center text-center">
-              <RichText data={confirmationMessage} />
+    <div className="container my-16 lg:my-24">
+      <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 items-stretch">
+        <div className="lg:pt-2">
+          {enableIntro && introContent && !hasSubmitted ? (
+            <RichText
+              className="[&_h2]:text-3xl [&_h2]:font-bold [&_h2]:tracking-tight md:[&_h2]:text-5xl [&_h2]:leading-[1.05] [&_p]:mt-4 [&_p]:max-w-xl [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-muted-foreground md:[&_p]:text-lg"
+              data={introContent}
+              enableGutter={false}
+            />
+          ) : (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Contacto</p>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-5xl">Vamos falar sobre o seu próximo passo</h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+                Envie a sua mensagem e responderemos com clareza e rapidez.
+              </p>
             </div>
           )}
-          {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
-          {!hasSubmitted && (
-            <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 last:mb-0">
-                {formFromProps &&
-                  formFromProps.fields &&
-                  formFromProps.fields?.map((field, index) => {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
-                    if (Field) {
-                      return (
-                        <div className="mb-6 last:mb-0" key={index}>
-                          <Field
-                            form={formFromProps}
-                            {...field}
-                            {...formMethods}
-                            control={control}
-                            errors={errors}
-                            register={register}
-                          />
-                        </div>
-                      )
-                    }
-                    return null
-                  })}
-              </div>
 
-              <div className="flex items-center gap-2">
-                <Button form={formID} type="submit" variant="default">
-                  {submitButtonLabel}
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            <div className="rounded-2xl bg-muted/35 p-5">
+              <p className="text-3xl font-bold tracking-tight text-foreground">24h</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Tempo médio de resposta para novos pedidos.</p>
+            </div>
+            <div className="rounded-2xl bg-muted/35 p-5">
+              <p className="text-3xl font-bold tracking-tight text-foreground">100%</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Acompanhamento personalizado em cada contacto.</p>
+            </div>
+            <div className="rounded-2xl bg-muted/35 p-5 sm:col-span-2">
+              <p className="text-sm font-semibold text-foreground">O que pode pedir</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['Avaliação de imóvel', 'Simulação de financiamento', 'Agendar visita', 'Esclarecer dúvidas'].map((item) => (
+                  <span key={item} className="rounded-full bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="h-full rounded-[2rem] bg-muted/25 p-6 md:p-8">
+          <FormProvider {...formMethods}>
+            {!isLoading && hasSubmitted && confirmationType === 'message' && (
+              <div className="flex min-h-[20rem] h-full w-full flex-col items-center justify-center space-y-4 text-center">
+                <div className="rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
+                  Mensagem enviada
+                </div>
+                <RichText data={confirmationMessage} enableGutter={false} />
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={() => {
+                    reset()
+                    setHasSubmitted(false)
+                    setError(undefined)
+                  }}
+                >
+                  OK
                 </Button>
-                {isLoading && !hasSubmitted && <div role="status">
-                  <svg aria-hidden="true" className="w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-blue-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor" />
-                    <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill" />
-                  </svg>
-                </div>}
               </div>
+            )}
 
-            </form>
-          )}
+            {isLoading && !hasSubmitted && confirmationType !== 'message' && (
+              <div className="mb-4 text-sm text-muted-foreground">A enviar...</div>
+            )}
 
+            {error && (
+              <div className="mb-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+                {`${error.status || '500'}: ${error.message || ''}`}
+              </div>
+            )}
 
+            {!hasSubmitted && (
+              <form id={formID} onSubmit={handleSubmit(onSubmit)}>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {formFromProps &&
+                    formFromProps.fields &&
+                    formFromProps.fields?.map((field, index) => {
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
+                      if (Field) {
+                        const width = (field as any).width
+                        const isFull = !width || width === 100
+                        return (
+                          <div className={isFull ? 'md:col-span-2' : 'md:col-span-1'} key={index}>
+                            <Field
+                              form={formFromProps}
+                              {...field}
+                              {...formMethods}
+                              control={control}
+                              errors={errors}
+                              register={register}
+                            />
+                          </div>
+                        )
+                      }
+                      return null
+                    })}
+                </div>
 
-
-        </FormProvider>
+                <div className="mt-8 flex items-center gap-3">
+                  <Button form={formID} type="submit" variant="default" size="lg" className="min-w-40">
+                    {submitButtonLabel}
+                  </Button>
+                  {isLoading && !hasSubmitted && (
+                    <div role="status" aria-label="A enviar" className="text-sm text-muted-foreground">
+                      <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />
+                    </div>
+                  )}
+                </div>
+              </form>
+            )}
+          </FormProvider>
+        </div>
       </div>
     </div>
   )

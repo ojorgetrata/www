@@ -14,6 +14,8 @@ export const Text: React.FC<
     register: UseFormRegister<FieldValues>
   }
 > = ({ name, defaultValue, errors, label, register, required, width }) => {
+  const isPhone = /phone|tel|telefone|telemovel|telemóvel/i.test(`${name} ${label || ''}`)
+
   return (
     <Width width={width}>
       <Label htmlFor={name}>
@@ -25,7 +27,25 @@ export const Text: React.FC<
           </span>
         )}
       </Label>
-      <Input defaultValue={defaultValue} id={name} type="text" {...register(name, { required })} />
+      <Input
+        aria-invalid={!!errors[name]}
+        defaultValue={defaultValue}
+        id={name}
+        type={isPhone ? 'tel' : 'text'}
+        inputMode={isPhone ? 'tel' : undefined}
+        placeholder={isPhone ? '+351 912 345 678' : undefined}
+        {...register(name, {
+          required: required ? 'Este campo é obrigatório' : false,
+          ...(isPhone
+            ? {
+                pattern: {
+                  value: /^\+?[0-9\s().-]{9,20}$/,
+                  message: 'Introduza um número de telefone válido',
+                },
+              }
+            : {}),
+        })}
+      />
       {errors[name] && <Error name={name} />}
     </Width>
   )

@@ -37,7 +37,7 @@ export const Archive: Block = {
       label: 'Collections To Show',
       options: [
         {
-          label: 'Posts',
+          label: 'Recursos',
           value: 'posts',
         },
       ],

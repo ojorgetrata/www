@@ -26,10 +26,18 @@ export const Email: React.FC<
         )}
       </Label>
       <Input
+        aria-invalid={!!errors[name]}
         defaultValue={defaultValue}
         id={name}
-        type="text"
-        {...register(name, { pattern: /^\S[^\s@]*@\S+$/, required })}
+        type="email"
+        placeholder="nome@exemplo.com"
+        {...register(name, {
+          required: required ? 'Este campo é obrigatório' : false,
+          pattern: {
+            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            message: 'Introduza um email válido',
+          },
+        })}
       />
 
       {errors[name] && <Error name={name} />}

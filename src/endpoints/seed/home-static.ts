@@ -19,7 +19,7 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
                 format: 0,
                 mode: 'normal',
                 style: '',
-                text: 'Payload Website Template',
+                text: 'Decisões de refinanciamento mais inteligentes, de forma simples.',
                 version: 1,
               },
             ],
@@ -33,35 +33,12 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
             type: 'paragraph',
             children: [
               {
-                type: 'link',
-                children: [
-                  {
-                    type: 'text',
-                    detail: 0,
-                    format: 0,
-                    mode: 'normal',
-                    style: '',
-                    text: 'Visit the admin dashboard',
-                    version: 1,
-                  },
-                ],
-                direction: 'ltr',
-                fields: {
-                  linkType: 'custom',
-                  newTab: false,
-                  url: '/admin',
-                },
-                format: '',
-                indent: 0,
-                version: 2,
-              },
-              {
                 type: 'text',
                 detail: 0,
                 format: 0,
                 mode: 'normal',
                 style: '',
-                text: ' to make your account and seed content for your website.',
+                text: 'Explore as suas opções, estime a sua poupança e obtenha orientação clara para a sua próxima decisão de crédito habitação.',
                 version: 1,
               },
             ],
@@ -80,9 +57,24 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
     },
   },
   meta: {
-    description: 'An open-source website built with Payload and Next.js.',
-    title: 'Payload Website Template',
+    description: 'Orientação e ferramentas de refinanciamento para o ajudar a tomar decisões seguras sobre o seu crédito habitação.',
+    title: 'Refinanciamento de Crédito Habitação',
   },
-  title: 'Home',
-  layout: [],
+  title: 'Início',
+  layout: [
+    {
+      blockType: 'refinanceCalculator' as any,
+      heading: 'Calculadora de poupança no refinanciamento',
+      description:
+        'Estime a sua nova prestação mensal, a poupança mensal e quanto tempo pode demorar a recuperar os custos do refinanciamento.',
+      defaultCurrentLoanBalance: 350000,
+      defaultCurrentInterestRate: 6.75,
+      defaultCurrentTermYears: 25,
+      defaultNewInterestRate: 5.75,
+      defaultNewTermYears: 25,
+      defaultClosingCosts: 5000,
+      disclaimer:
+        'Esta estimativa é apenas para fins informativos e não constitui aconselhamento financeiro. As taxas, prestações e poupanças reais podem variar.',
+    },
+  ],
 }

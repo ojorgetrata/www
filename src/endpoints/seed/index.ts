@@ -1,7 +1,6 @@
 import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest, File } from 'payload'
 
 import { contactForm as contactFormData } from './contact-form'
-import { contact as contactPageData } from './contact-page'
 import { home } from './home'
 import { image1 } from './image-1'
 import { image2 } from './image-2'
@@ -22,7 +21,7 @@ const collections: CollectionSlug[] = [
 
 const globals: GlobalSlug[] = ['header', 'footer']
 
-const categories = ['Technology', 'News', 'Finance', 'Design', 'Software', 'Engineering']
+const categories = ['Apartamento', 'Moradia', 'Estúdio', 'Terreno', 'Loja', 'Escritório']
 
 // Next.js revalidation errors are normal when seeding the database without a server running
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
@@ -102,7 +101,7 @@ export const seed = async ({
     payload.create({
       collection: 'users',
       data: {
-        name: 'Demo Author',
+        name: 'Jorge Coelho',
         email: 'demo-author@example.com',
         password: 'password',
       },
@@ -169,27 +168,33 @@ export const seed = async ({
     data: post3({ heroImage: image3Doc, blockImage: image1Doc, author: demoAuthor }),
   })
 
-  // update each post with related posts
+  // update each post with related posts and categories
+  const categoryDocs = (await payload.find({ collection: 'categories', limit: 100, depth: 0 })).docs as any[]
+  const cat = (name: string) => categoryDocs.find((c) => c.title === name || c.slug === name)?.id
+
   await payload.update({
     id: post1Doc.id,
     collection: 'posts',
     data: {
       relatedPosts: [post2Doc.id, post3Doc.id],
-    },
+      categories: [cat('Apartamento')].filter(Boolean),
+    } as any,
   })
   await payload.update({
     id: post2Doc.id,
     collection: 'posts',
     data: {
       relatedPosts: [post1Doc.id, post3Doc.id],
-    },
+      categories: [cat('Moradia')].filter(Boolean),
+    } as any,
   })
   await payload.update({
     id: post3Doc.id,
     collection: 'posts',
     data: {
       relatedPosts: [post1Doc.id, post2Doc.id],
-    },
+      categories: [cat('Estúdio')].filter(Boolean),
+    } as any,
   })
 
   payload.logger.info(`— Seeding contact form...`)
@@ -202,18 +207,11 @@ export const seed = async ({
 
   payload.logger.info(`— Seeding pages...`)
 
-  const [_, contactPage] = await Promise.all([
-    payload.create({
-      collection: 'pages',
-      depth: 0,
-      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
-    }),
-    payload.create({
-      collection: 'pages',
-      depth: 0,
-      data: contactPageData({ contactForm: contactForm }),
-    }),
-  ])
+  await payload.create({
+    collection: 'pages',
+    depth: 0,
+    data: home({ heroImage: imageHomeDoc, metaImage: image2Doc, contactForm: contactForm }),
+  })
 
   payload.logger.info(`— Seeding globals...`)
 
@@ -225,18 +223,8 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
-              label: 'Posts',
-              url: '/posts',
-            },
-          },
-          {
-            link: {
-              type: 'reference',
-              label: 'Contact',
-              reference: {
-                relationTo: 'pages',
-                value: contactPage.id,
-              },
+              label: 'Imóveis',
+              url: '/resources',
             },
           },
         ],
@@ -249,24 +237,23 @@ export const seed = async ({
           {
             link: {
               type: 'custom',
+              label: 'Imóveis',
+              url: '/resources',
+            },
+          },
+          {
+            link: {
+              type: 'custom',
+              label: 'Email',
+              newTab: true,
+              url: 'mailto:consulting@ojorgetrata.pt',
+            },
+          },
+          {
+            link: {
+              type: 'custom',
               label: 'Admin',
               url: '/admin',
-            },
-          },
-          {
-            link: {
-              type: 'custom',
-              label: 'Source Code',
-              newTab: true,
-              url: 'https://github.com/payloadcms/payload/tree/main/templates/website',
-            },
-          },
-          {
-            link: {
-              type: 'custom',
-              label: 'Payload',
-              newTab: true,
-              url: 'https://payloadcms.com/',
             },
           },
         ],
