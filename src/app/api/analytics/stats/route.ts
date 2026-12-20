@@ -94,7 +94,7 @@ export async function GET() {
       .slice(0, 6)
       .map(([source, views]) => ({ source, views }))
 
-    const totalViews = docs.length
+    const totalViews = typeof result.totalDocs === 'number' ? result.totalDocs : docs.length
     const totalUniqueVisitors = uniqueVisitors.size
 
     return Response.json({

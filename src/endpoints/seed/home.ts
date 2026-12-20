@@ -145,6 +145,12 @@ export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> =
         limit: 3,
       },
       {
+        blockType: 'quote',
+        quote: 'A melhor decisão imobiliária é a que combina confiança, clareza e o ritmo certo para a sua vida.',
+        author: 'Jorge Coelho',
+        role: 'Consultor imobiliário',
+      } as any,
+      {
         blockType: 'refinanceCalculator',
         heading: 'Calcule a sua prestação mensal',
         description:

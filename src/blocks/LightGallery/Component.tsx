@@ -95,24 +95,25 @@ export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
 
   return (
     <div className="container my-10 md:my-14">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
-          {title && <h2 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>}
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">Galeria</p>
+          {title && <h2 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>}
           {items.length > visibleCount && (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {Math.min(startIndex + 1, items.length)}-{Math.min(startIndex + visibleCount, items.length)} de {items.length}
+            <p className="mt-3 text-sm text-muted-foreground">
+              A mostrar {Math.min(startIndex + 1, items.length)}-{Math.min(startIndex + visibleCount, items.length)} de {items.length} imagens
             </p>
           )}
         </div>
 
         {items.length > visibleCount && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
               aria-label="Imagem anterior"
               onClick={() => setStartIndex((v) => Math.max(0, v - 1))}
               disabled={!canPrev}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -121,7 +122,7 @@ export const GalleryBlock: React.FC<GalleryBlockProps> = (props) => {
               aria-label="Próxima imagem"
               onClick={() => setStartIndex((v) => Math.min(maxStart, v + 1))}
               disabled={!canNext}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-muted/50 text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight className="h-5 w-5" />
             </button>

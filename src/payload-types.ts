@@ -202,6 +202,7 @@ export interface Page {
     | FormBlock
     | GalleryBlock
     | RefinanceCalculatorBlock
+    | QuoteBlock
   )[];
   meta?: {
     title?: string | null;
@@ -844,6 +845,18 @@ export interface RefinanceCalculatorBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock".
+ */
+export interface QuoteBlock {
+  quote: string;
+  author?: string | null;
+  role?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analytics-events".
  */
 export interface AnalyticsEvent {
@@ -1154,6 +1167,7 @@ export interface PagesSelect<T extends boolean = true> {
         formBlock?: T | FormBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         refinanceCalculator?: T | RefinanceCalculatorBlockSelect<T>;
+        quote?: T | QuoteBlockSelect<T>;
       };
   meta?:
     | T
@@ -1296,6 +1310,17 @@ export interface RefinanceCalculatorBlockSelect<T extends boolean = true> {
   defaultNewTermYears?: T;
   defaultClosingCosts?: T;
   disclaimer?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock_select".
+ */
+export interface QuoteBlockSelect<T extends boolean = true> {
+  quote?: T;
+  author?: T;
+  role?: T;
   id?: T;
   blockName?: T;
 }

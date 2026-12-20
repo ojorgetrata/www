@@ -10,6 +10,7 @@ import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { GalleryBlock } from '@/blocks/LightGallery/Component'
 import { AboutBlock } from './About/Component'
 import { RefinanceCalculatorBlock } from '@/blocks/RefinanceCalculator/Component'
+import { QuoteBlock } from '@/blocks/Quote/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -20,6 +21,7 @@ const blockComponents = {
   mediaBlock: MediaBlock,
   gallery: GalleryBlock,
   refinanceCalculator: RefinanceCalculatorBlock,
+  quote: QuoteBlock,
 }
 
 export const RenderBlocks: React.FC<{

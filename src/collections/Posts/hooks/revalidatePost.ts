@@ -10,33 +10,37 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
+    const pathsToRevalidate = new Set<string>(['/resources', '/', '/home'])
+
     if (doc._status === 'published') {
-      const path = `/posts/${doc.slug}`
-
+      const path = `/resources/${doc.slug}`
       payload.logger.info(`Revalidating post at path: ${path}`)
-
-      revalidatePath(path)
-      revalidateTag('posts-sitemap')
+      pathsToRevalidate.add(path)
     }
 
     // If the post was previously published, we need to revalidate the old path
-    if (previousDoc._status === 'published' && doc._status !== 'published') {
-      const oldPath = `/posts/${previousDoc.slug}`
-
+    if (previousDoc?._status === 'published' && doc._status !== 'published') {
+      const oldPath = `/resources/${previousDoc.slug}`
       payload.logger.info(`Revalidating old post at path: ${oldPath}`)
-
-      revalidatePath(oldPath)
-      revalidateTag('posts-sitemap')
+      pathsToRevalidate.add(oldPath)
     }
+
+    if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+      pathsToRevalidate.add(`/resources/${previousDoc.slug}`)
+    }
+
+    for (const path of pathsToRevalidate) {
+      revalidatePath(path)
+    }
+    revalidateTag('posts-sitemap')
   }
   return doc
 }
 
 export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    const path = `/posts/${doc?.slug}`
-
-    revalidatePath(path)
+    const paths = [`/resources/${doc?.slug}`, '/resources', '/', '/home']
+    for (const path of paths) revalidatePath(path)
     revalidateTag('posts-sitemap')
   }
 

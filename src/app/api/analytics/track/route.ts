@@ -25,8 +25,7 @@ export async function POST(req: Request) {
       h.get('x-real-ip') ||
       'unknown'
     const ua = h.get('user-agent') || ''
-    const day = new Date().toISOString().slice(0, 10)
-    const visitorHash = createHash('sha256').update(`${ip}|${ua}|${day}`).digest('hex').slice(0, 32)
+    const visitorHash = createHash('sha256').update(`${ip}|${ua}`).digest('hex').slice(0, 32)
 
     const payload = await getPayload({ config: configPromise })
     await payload.create({
