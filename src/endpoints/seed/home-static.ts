@@ -19,7 +19,7 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
                 format: 0,
                 mode: 'normal',
                 style: '',
-                text: 'Decisões de refinanciamento mais inteligentes, de forma simples.',
+                text: 'Jorge Imobiliária',
                 version: 1,
               },
             ],
@@ -38,7 +38,7 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
                 format: 0,
                 mode: 'normal',
                 style: '',
-                text: 'Explore as suas opções, estime a sua poupança e obtenha orientação clara para a sua próxima decisão de crédito habitação.',
+                text: 'Crie a página inicial no admin para personalizar este conteúdo.',
                 version: 1,
               },
             ],
@@ -57,24 +57,9 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
     },
   },
   meta: {
-    description: 'Orientação e ferramentas de refinanciamento para o ajudar a tomar decisões seguras sobre o seu crédito habitação.',
-    title: 'Refinanciamento de Crédito Habitação',
+    description: 'Imóveis e financiamento com acompanhamento próximo.',
+    title: 'Jorge Imobiliária',
   },
   title: 'Início',
-  layout: [
-    {
-      blockType: 'refinanceCalculator' as any,
-      heading: 'Calculadora de poupança no refinanciamento',
-      description:
-        'Estime a sua nova prestação mensal, a poupança mensal e quanto tempo pode demorar a recuperar os custos do refinanciamento.',
-      defaultCurrentLoanBalance: 350000,
-      defaultCurrentInterestRate: 6.75,
-      defaultCurrentTermYears: 25,
-      defaultNewInterestRate: 5.75,
-      defaultNewTermYears: 25,
-      defaultClosingCosts: 5000,
-      disclaimer:
-        'Esta estimativa é apenas para fins informativos e não constitui aconselhamento financeiro. As taxas, prestações e poupanças reais podem variar.',
-    },
-  ],
+  layout: [],
 }
